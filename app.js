@@ -67,17 +67,17 @@ function renderStripe() {
     if (selNight === i) r.classList.add("sel");
     r.addEventListener("click", () => { selNight = i; renderStripe(); showNight(i); }); });
   const ls = Math.max(13, Math.min(30, 13 * 700 / (svg.clientWidth || 700)));
-  txt(svg, 0, 116, L("1 July", "7월 1일"), {fill: "#4F5E63", "font-size": ls});
-  txt(svg, 31 * w, 116, L("1 August", "8월 1일"), {fill: "#4F5E63", "font-size": ls});
-  txt(svg, 1000, 116, L("31 August", "8월 31일"), {fill: "#4F5E63", "font-size": ls, "text-anchor": "end"});
+  txt(svg, 0, 116, L("July 1", "7월 1일"), {fill: "#4F5E63", "font-size": ls});
+  txt(svg, 31 * w, 116, L("August 1", "8월 1일"), {fill: "#4F5E63", "font-size": ls});
+  txt(svg, 1000, 116, L("August 31", "8월 31일"), {fill: "#4F5E63", "font-size": ls, "text-anchor": "end"});
   const fs = Math.max(22, Math.min(46, 22 * 700 / (svg.clientWidth || 700)));
   txt(svg, 500, 46 + fs / 3, L("S4 warmer than S1 on 62 of 62 nights", "62일 밤 모두 S4가 S1보다 따뜻"), {"text-anchor": "middle", fill: "#fff", "font-size": fs, "font-weight": 900, "pointer-events": "none"});
   if (selNight !== null) showNight(selNight);
 }
 function showNight(i) {
   const d = D.nights[i], dt = new Date(d.d + "T00:00:00");
-  const ds = LANG === "ko" ? `${dt.getMonth() + 1}월 ${dt.getDate()}일 밤` : `Night of ${dt.toLocaleDateString("en-GB", {day: "numeric", month: "long"})}`;
-  $("#nightinfo").innerHTML = `<b>${ds}</b>: ${L("S4 streets", "S4 가로가")} <b>${sgn(d.g, 2)} °C</b> ${L("warmer than S1, all else equal", "S1보다 따뜻했다 (다른 조건 통제)")} · 95% ${L("CI", "신뢰구간")} [${num(d.lo, 2)}, ${num(d.hi, 2)}]`;
+  const ds = LANG === "ko" ? `${dt.getMonth() + 1}월 ${dt.getDate()}일 밤` : `Night of ${dt.toLocaleDateString("en-US", {month: "long", day: "numeric"})}`;
+  $("#nightinfo").innerHTML = `<b>${ds}</b>: ${L("S4 streets", "S4 가로가")} <b>${sgn(d.g, 2)} °C</b> ${L("warmer than S1, adjusted", "S1보다 따뜻했다 (보정 후)")} · 95% ${L("CI", "신뢰구간")} [${num(d.lo, 2)}, ${num(d.hi, 2)}]`;
 }
 
 /* ---------- 3. two streets ---------- */
@@ -91,7 +91,7 @@ function series() {
 function hourOf(i, S) { return (S.start + i) % 24; }
 function drawStreet(g, x0, type, hour, gapT) {
   const V = D.values, H = V[`${type}.height_100m`], cov = V[`${type}.coverage_100m`], ndvi = V[`${type}.ndvi_30m`], bvf = V[`${type}.bvf`];
-  const W = 440, gy = 250, sc = 4.2;                      // px per metre
+  const W = 440, gy = 250, sc = 4.2;                      // px per meter
   const night = hour < 6 || hour >= 20, dusk = hour >= 18 && hour < 20 || hour >= 6 && hour < 8;
   const sky = night ? "#14243B" : dusk ? "#F3D9B8" : "#DCEBF7";
   el("rect", {x: x0, y: 20, width: W, height: gy - 20, fill: sky, rx: 10}, g);
@@ -143,12 +143,12 @@ function renderTwo() {
     el("path", {d: a.map((v, k) => `${k ? "L" : "M"}${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join(""), stroke: col, "stroke-width": w, fill: "none", opacity: .15}, c); };
   if (S.med) line(S.med, "#4F5E63", 1.5, "5 4"); line(S.s1, TC.S1, 3); line(S.s4, TC.S4, 3);
   el("line", {x1: X(i), x2: X(i), y1: 20, y2: 200, stroke: "#1C2629", "stroke-width": 1.2}, c);
-  for (let k = 0; k < S.n; k++) { const hh = hourOf(k, S); if (hh === 0) { txt(c, X(k), 218, tMode === "pair" ? L(["23 Aug", "24 Aug", "25 Aug"][Math.floor(k / 24)] + " 00h", ["8월 23일", "8월 24일", "8월 25일"][Math.floor(k / 24)] + " 0시") : L("midnight", "자정"), {"text-anchor": "middle", fill: "#8A979B", "font-size": 12}); } }
+  for (let k = 0; k < S.n; k++) { const hh = hourOf(k, S); if (hh === 0) { txt(c, X(k), 218, tMode === "pair" ? L(["Aug 23", "Aug 24", "Aug 25"][Math.floor(k / 24)] + " 00h", ["8월 23일", "8월 24일", "8월 25일"][Math.floor(k / 24)] + " 0시") : L("midnight", "자정"), {"text-anchor": "middle", fill: "#8A979B", "font-size": 12}); } }
   const gap = S.s4[i] - S.s1[i], hs = String(h).padStart(2, "0") + ":00";
   $("#tread").innerHTML = `<span>${tMode === "pair" ? (L("Day ", "") + (Math.floor((i + 12) / 24) + 1) + L("", "일째")) + " · " : ""}<b>${hs}</b></span><span class="tt1">S1 ${S.s1[i].toFixed(1)} °C</span><span class="tt4">S4 ${S.s4[i].toFixed(1)} °C</span><span>${L("gap", "차이")} <b>${sgn(gap, 1)} °C</b></span>`;
   const T = D.two;
   $("#tcap").innerHTML = tMode === "pair"
-    ? L(`Raw air temperature from two sensors of the same device model, noon 22 Aug to noon 25 Aug 2025, every hour present: S1 in ${T.s1.gu}, S4 in ${T.s4.gu}. Each sits near its type's average summer night gap from the city median (S4 ${sgn(T.s4.gap, 2)} vs ${sgn(T.type_mean.S4, 2)} °C; S1 ${sgn(T.s1.gap, 2)} vs ${sgn(T.type_mean.S1, 2)} °C). Dashed: median of all Seoul sensors. Shaded: 00–05 h. Raw, not adjusted for location.`,
+    ? L(`Raw air temperature from two sensors of the same device model, noon Aug 22 to noon Aug 25, 2025, every hour present: S1 in ${T.s1.gu}, S4 in ${T.s4.gu}. Each sits near its type's average summer night gap from the city median (S4 ${sgn(T.s4.gap, 2)} vs ${sgn(T.type_mean.S4, 2)} °C; S1 ${sgn(T.s1.gap, 2)} vs ${sgn(T.type_mean.S1, 2)} °C). Dashed: median of all Seoul sensors. Shaded: 00–05 h. Raw, not adjusted for location.`,
         `같은 기종 센서 두 개의 실측 기온(2025년 8월 22일 정오–25일 정오, 결측 없음). S1 센서는 ${T.s1.gu}, S4 센서는 ${T.s4.gu}에 있다. 두 센서의 여름밤 도시 중앙값 대비 차이는 각 유형의 평균과 비슷하다(S4 ${sgn(T.s4.gap, 2)} °C, 유형 평균 ${sgn(T.type_mean.S4, 2)} °C; S1 ${sgn(T.s1.gap, 2)} °C, 유형 평균 ${sgn(T.type_mean.S1, 2)} °C). 점선은 서울 전체 센서의 중앙값, 음영은 00–05시다. 입지를 보정하지 않은 원자료다.`)
     : L(`Average raw air temperature by hour, all S1 sensors (n = ${D.values["S1.n"]}) and all S4 sensors (n = ${D.values["S4.n"]}), July–August 2025, drawn from noon to noon. Raw, not adjusted for location.`,
         `S1 센서 전체(${D.values["S1.n"]}개)와 S4 센서 전체(${D.values["S4.n"]}개)의 시간대별 평균 기온(2025년 7–8월). 정오부터 다음 날 정오까지 표시했으며, 입지를 보정하지 않은 원자료다.`);
@@ -172,7 +172,7 @@ function renderCanyon() {
   const sw = cW * sc, bh = cH * sc, cx = 350;
   el("rect", {x: 0, y: 0, width: 700, height: gy, fill: "#DCEBF7", rx: 8}, svg);
   const beta = Math.atan(2 * cH / cW), svf = Math.cos(beta);
-  // sky wedge visible from street centre
+  // sky wedge visible from street center
   const R = 250, a = Math.PI / 2 - beta;
   el("path", {d: `M ${cx} ${gy} L ${cx - R * Math.sin(a)} ${gy - R * Math.cos(a)} A ${R} ${R} 0 0 1 ${cx + R * Math.sin(a)} ${gy - R * Math.cos(a)} Z`, fill: "#6EB4F7", opacity: .35}, svg);
   el("line", {x1: cx, y1: gy, x2: cx - sw / 2, y2: gy - bh, stroke: "#4F5E63", "stroke-dasharray": "4 4"}, svg);
@@ -181,7 +181,7 @@ function renderCanyon() {
   el("rect", {x: cx + sw / 2, y: gy - bh, width: 700 - cx - sw / 2, height: bh, fill: "#C9C3B6"}, svg);
   el("rect", {x: 0, y: gy, width: 700, height: 30, fill: "#6F767A"}, svg);
   el("circle", {cx, cy: gy - 4, r: 5, fill: "#1C2629"}, svg);
-  txt(svg, 20, 34, L("Open sky seen from the street centre", "가로 중앙에서 보이는 하늘"), {"font-size": 15, fill: "#1E3557"});
+  txt(svg, 20, 34, L("Open sky seen from the street center", "가로 중앙에서 보이는 하늘"), {"font-size": 15, fill: "#1E3557"});
   txt(svg, 20, 70, Math.round(svf * 100) + "%", {"font-size": 38, "font-weight": 900, fill: "#1E3557"});
   txt(svg, 680, 34, "H/W = " + (cH / cW).toFixed(2), {"font-size": 15, "text-anchor": "end", fill: "#1E3557"});
   $("#hv").textContent = cH; $("#wv").textContent = cW; $("#hsl").value = cH; $("#wsl").value = cW;
@@ -234,7 +234,7 @@ function renderScatter() {
   $("#typelist").innerHTML = T4.map(t => `<div style="margin:4px 0"><span class="tchip c${t[1]}">${t}</span> <b>${NAME[LANG][t]}</b> <span class="small">· ${L(D.values[t + ".n"] + " sensors", "센서 " + D.values[t + ".n"] + "개")}</span></div>`).join("");
   if (dotSel !== null) { const s = D.sensors[dotSel];
     $("#dotinfo").innerHTML = `<span class="tchip c${s[2][1]}">${s[2]}</span> ${L("One sensor", "센서 하나")} · BVF ${s[0].toFixed(2)} · NDVI ${s[1].toFixed(2)}<br>${L("Night (00–05 h)", "야간 (00–05시)")}: <b>${sgn(s[3], 2)} °C</b> · ${L("Afternoon (14–16 h)", "오후 (14–16시)")}: <b>${sgn(s[4], 2)} °C</b> <span class="small">${L("vs city median, raw summer mean", "도시 중앙값 대비 여름 평균, 원자료")}</span>`; }
-  else $("#dotinfo").innerHTML = `<span class="small">${L("White circles: the centre of each type. Tap a dot to see one sensor.", "흰 원은 각 유형의 중심이다. 점을 누르면 개별 센서의 값을 볼 수 있다.")}</span>`;
+  else $("#dotinfo").innerHTML = `<span class="small">${L("White circles: the center of each type. Tap a dot to see one sensor.", "흰 원은 각 유형의 중심이다. 점을 누르면 개별 센서의 값을 볼 수 있다.")}</span>`;
 }
 function renderVersions() {
   const svg = $("#versions"); clear(svg); const V = D.versions.ver;
@@ -289,7 +289,7 @@ function renderLadder() {
 /* ---------- forest ---------- */
 const FEX = {
   "Main model": ["S4 vs S1 with location, building and device controls; robust standard errors.", "입지, 건물, 센서 기종을 통제하고 강건 표준오차를 적용한 S4 대 S1 비교."],
-  "One device type only (V02)": ["The network uses two sensor models that read about 0.5 °C apart. Here only one model is used.", "센서망에는 측정값이 약 0.5 °C 차이 나는 두 기종이 섞여 있다. 이 점검에서는 한 기종만 사용했다."],
+  "One device type only (V02)": ["The network uses two sensor families that read 0.3 to 0.5 °C apart. Here only one family is used.", "센서망에는 측정값이 0.3–0.5 °C 차이 나는 두 기종이 섞여 있다. 이 점검에서는 한 기종만 사용했다."],
   "Strictest 284 sensors": ["Only sensors that pass every doubt at once: pole-mounted, known height, one device type, no redevelopment nearby, photos from 2017 or later.", "제기될 수 있는 의문을 모두 통과한 센서만 남겼다. 지주 설치, 설치 높이 확인, 단일 기종, 주변 재개발 없음, 2017년 이후 촬영 사진이라는 조건이다."],
   "Matched S1–S4 pairs": ["Each S1 site is paired with the most similar S4 site of the same device family, and the remaining differences are corrected for. 86 S1 sites share 54 S4 sites, so the interval uses the Abadie–Imbens variance.", "S1 지점마다 같은 센서 기종 가운데 통제변수가 가장 비슷한 S4 지점을 짝지은 뒤 남은 차이를 보정했다. S1 86곳이 S4 54곳을 나누어 쓰므로 신뢰구간은 Abadie–Imbens 분산으로 구했다."],
   "Machine-learning controls": ["The controls enter through a flexible machine-learning model, so their effects need not follow straight lines (Chernozhukov et al., 2018).", "통제변수의 영향을 선형으로 가정하지 않고 유연한 머신러닝 모형으로 추정했다(Chernozhukov et al., 2018)."],
@@ -411,8 +411,8 @@ function renderInset() {
 }
 /* ---------- code ---------- */
 const CODE = [
-  {t: ["1 · BVF from a labelled fisheye", "1 · 판독한 어안 이미지로 BVF 산출"], c: `<span class="cm"># label: 2-D array of classes on an upward fisheye (equidistant lens)
-# r: distance of each pixel from the image centre, R: image radius</span>
+  {t: ["1 · BVF from a labeled fisheye", "1 · 판독한 어안 이미지로 BVF 산출"], c: `<span class="cm"># label: 2-D array of classes on an upward fisheye (equidistant lens)
+# r: distance of each pixel from the image center, R: image radius</span>
 theta = (r / R) * np.pi / 2                      <span class="cm"># zenith angle of each pixel</span>
 w = np.cos(theta) * np.sin(theta) / theta        <span class="cm"># cosine-weighted solid angle per pixel</span>
 bvf = (w * (label == BUILDING)).sum() / w.sum()  <span class="cm"># share of the sky dome hidden by buildings</span>`},
@@ -441,24 +441,25 @@ const REFS = [
   ["Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. <i>Review of Economics and Statistics</i>, 90(3), 414–427.", "10.1162/rest.90.3.414"],
   ["Chan, T.-C., Lee, P.-H., Lee, Y.-T., &amp; Tang, J.-H. (2024). Exploring the spatial association between the distribution of temperature and urban morphology with green view index. <i>PLOS ONE</i>, 19(5), e0301921.", "10.1371/journal.pone.0301921"],
   ["Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. <i>The Econometrics Journal</i>, 21(1), C1–C68.", "10.1111/ectj.12097"],
-  ["Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: Extending omitted variable bias. <i>Journal of the Royal Statistical Society: Series B</i>, 82(1), 39–67.", "10.1111/rssb.12348"],
+  ["Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: Extending omitted variable bias. <i>Journal of the Royal Statistical Society: Series B (Statistical Methodology)</i>, 82(1), 39–67.", "10.1111/rssb.12348"],
+  ["Gong, F.-Y., Zeng, Z.-C., Ng, E., &amp; Norford, L. K. (2019). Spatiotemporal patterns of street-level solar radiation estimated using Google Street View in a high-density urban environment. <i>Building and Environment</i>, 148, 547–566.", "10.1016/j.buildenv.2018.10.025"],
   ["Gong, F.-Y., Zeng, Z.-C., Zhang, F., Li, X., Ng, E., &amp; Norford, L. K. (2018). Mapping sky, tree, and building view factors of street canyons in a high-density urban environment. <i>Building and Environment</i>, 134, 155–167.", "10.1016/j.buildenv.2018.02.042"],
   ["Hawker, L., Uhe, P., Paulo, L., Sosa, J., Savage, J., Sampson, C., & Neal, J. (2022). A 30 m global map of elevation with forests and buildings removed. <i>Environmental Research Letters</i>, 17(2), 024016.", "10.1088/1748-9326/ac4d4f"],
   ["Hoffman, J. S., Shandas, V., &amp; Pendleton, N. (2020). The effects of historical housing policies on resident exposure to intra-urban heat: A study of 108 US urban areas. <i>Climate</i>, 8(1), 12.", "10.3390/cli8010012"],
   ["Holm, S. (1979). A simple sequentially rejective multiple test procedure. <i>Scandinavian Journal of Statistics</i>, 6(2), 65–70. https://www.jstor.org/stable/4615733", null],
+  ["Hong, Y.-J., &amp; Yoon, D. K. (2025). 다중 스케일 접근에 기반한 도시 공간환경이 여름철 주야간 기온에 미치는 영향 분석 [Analysis of the impact of urban spatial environment on summer daytime and nighttime air temperatures based on multi-scale approach]. <i>Journal of Korea Planning Association</i>, 60(5), 223–238.", "10.17208/jkpa.2025.10.60.5.223"],
   ["Kim, M., Won, J., &amp; Kim, H. (2025). Assessing land use and urban form effects on summer air temperatures using a city-wide environmental sensor network in Seoul, South Korea. <i>Land</i>, 14(8), 1628.", "10.3390/land14081628"],
-  ["Hong, Y.-J., &amp; Yoon, D. K. (2025). Analysis of the impact of urban spatial environment on summer daytime and nighttime air temperatures based on multi-scale approach. <i>Journal of Korea Planning Association</i>, 60(5), 223–238.", "10.17208/jkpa.2025.10.60.5.223"],
   ["Korea Meteorological Administration. 열대야일수 (tropical nights). 기상자료개방포털. https://data.kma.go.kr/climate/tropicalNight/selectTropicalNightChart.do", null],
   ["Lee, Y., Kim, M., &amp; Seo, E. (2025). Explaining street-level thermal variability through semantic segmentation and explainable AI: Toward climate-responsive building and urban design. <i>Atmosphere</i>, 16(12), 1413.", "10.3390/atmos16121413"],
   ["Li, N., &amp; Quan, S. J. (2023). Identifying urban form typologies in Seoul using a new Gaussian mixture model-based clustering framework. <i>Environment and Planning B: Urban Analytics and City Science</i>, 50(9), 2342–2358.", "10.1177/23998083231151688"],
   ["Li, X., Ratti, C., &amp; Seiferling, I. (2018). Quantifying the shade provision of street trees in urban landscape: A case study in Boston, USA, using Google Street View. <i>Landscape and Urban Planning</i>, 169, 81–91.", "10.1016/j.landurbplan.2017.08.011"],
-  ["Lin, B.-S., Chang, H.-C., Chen, C.-W., Huang, I.-H., Pardthaisong, L., &amp; Hsieh, C.-I. (2024). Effects of street spatial structure on micrometeorological condition and air quality—A case study of Taipei City. <i>Forests</i>, 15(12), 2221.", "10.3390/f15122221"],
-  ["Middel, A., Lukasczyk, J., &amp; Maciejewski, R. (2017). Sky view factors from synthetic fisheye photos for thermal comfort routing—A case study in Phoenix, Arizona. <i>Urban Planning</i>, 2(1), 19–30.", "10.17645/up.v2i1.855"],
+  ["Lin, B.-S., Chang, H.-C., Chen, C.-W., Huang, I.-H., Pardthaisong, L., &amp; Hsieh, C.-I. (2024). Effects of street spatial structure on micrometeorological condition and air quality: A case study of Taipei City. <i>Forests</i>, 15(12), 2221.", "10.3390/f15122221"],
+  ["Middel, A., Lukasczyk, J., &amp; Maciejewski, R. (2017). Sky view factors from synthetic fisheye photos for thermal comfort routing: A case study in Phoenix, Arizona. <i>Urban Planning</i>, 2(1), 19–30.", "10.17645/up.v2i1.855"],
   ["Oh, J., Kang, C., Lee, W., & Kim, H. (2022). 한국 수도권 지역 열대야 현상의 온도 기준과 사망 위험 [Cut-off point temperature of hot night and heat-related mortality risk in the capital area of South Korea]. <i>Journal of Climate Change Research</i>, 13(6), 781–791.", "10.15531/KSCCR.2022.13.6.781"],
   ["Oke, T. R. (1981). Canyon geometry and the nocturnal urban heat island: Comparison of scale model and field observations. <i>Journal of Climatology</i>, 1(3), 237–254.", "10.1002/joc.3370010304"],
   ["Wong, N. H., &amp; Jusuf, S. K. (2010). Air temperature distribution and the influence of sky view factor in a green Singapore estate. <i>Journal of Urban Planning and Development</i>, 136(3), 261–272.", "10.1061/(ASCE)UP.1943-5444.0000014"],
-  ["Xie, E., Wang, W., Yu, Z., Anandkumar, A., Alvarez, J. M., & Luo, P. (2021). SegFormer: Simple and efficient design for semantic segmentation with transformers. <i>Advances in Neural Information Processing Systems</i>, 34, 12077–12090.", null],
-  ["Zhou, B., Zhao, H., Puig, X., Fidler, S., Barriuso, A., & Torralba, A. (2017). Scene parsing through ADE20K dataset. <i>CVPR 2017</i>, 633–641.", "10.1109/CVPR.2017.544"],
+  ["Xie, E., Wang, W., Yu, Z., Anandkumar, A., Alvarez, J. M., & Luo, P. (2021). SegFormer: Simple and efficient design for semantic segmentation with transformers. <i>Advances in Neural Information Processing Systems</i>, 34, 12077–12090. https://papers.nips.cc/paper/2021/hash/64f1f27bf1b4ec22924fd0acb550c235-Abstract.html", null],
+  ["Zhou, B., Zhao, H., Puig, X., Fidler, S., Barriuso, A., & Torralba, A. (2017). Scene parsing through ADE20K dataset. <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, 5122–5130.", "10.1109/CVPR.2017.544"],
   ["Ziter, C. D., Pedersen, E. J., Kucharik, C. J., &amp; Turner, M. G. (2019). Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer. <i>Proceedings of the National Academy of Sciences</i>, 116(15), 7575–7580.", "10.1073/pnas.1817561116"]];
 function renderRefs() { $("#reflist").innerHTML = REFS.map(([t, d]) => `<li>${t}${d ? ` <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a>` : ""}</li>`).join(""); }
 /* ---------- glossary + tooltips ---------- */
@@ -466,11 +467,12 @@ const GL = {
   bvf: ["BVF (building view factor)", "The share of the sky dome hidden by buildings, seen from the street, cosine-weighted.", "가로에서 올려다본 하늘 반구 가운데 건물이 가리는 비율(코사인 가중)."],
   ndvi: ["NDVI", "A satellite measure of green vegetation, from −1 to 1; higher is greener.", "위성 영상으로 산출한 정규식생지수(−1~1). 값이 클수록 식생이 많다."],
   med: ["City median / 도시 중앙값", "The middle reading of all Seoul sensors at that hour.", "같은 시각 서울 전체 센서 기온의 중앙값."],
-  aee: ["All else equal / 다른 조건이 같을 때", "After accounting for location, buildings and sensor device.", "입지, 건물, 센서 기종을 통제한 상태."],
+  aee: ["Adjusted / 보정 후", "After accounting for location (elevation, water, forest, wider greenery and 구), buildings within 500 m and the sensor's device family. Only these measured factors are held constant.", "입지(고도, 수계, 산림, 광역 녹지, 자치구), 반경 500 m 건물 특성, 센서 기종을 통제한 상태. 측정한 요인만 통제된다."],
+  cov: ["Building coverage / 건물 피복률", "Building footprint area divided by the area of the whole circle around the sensor, roads included. It is lower than the lot-based building coverage ratio (건폐율) in Korean building rules.", "센서 주변 원 전체(도로 포함) 면적 대비 건물 바닥면적의 비율. 도로와 공지를 분모에 포함하므로 필지 기준의 건폐율보다 값이 작다."],
   ci: ["95% CI / 95% 신뢰구간", "The range that would contain the true value in 95 of 100 repeated samples.", "표본을 반복 추출할 때 100번 중 95번 참값을 포함하도록 구성한 구간."],
   trop: ["Tropical night / 열대야", "Night minimum (18:01–09:00) of 25 °C or above (KMA).", "18:01부터 다음 날 09:00까지의 최저기온이 25 °C 이상인 밤(기상청 정의)."],
   sug: ["수급자", "Recipient of basic livelihood support (국민기초생활보장).", "국민기초생활보장 수급자."],
-  dong: ["행정동", "Administrative neighbourhood; Seoul had 424 in the 2018 boundaries used here.", "행정동. 이 연구에서 사용한 2018년 경계 기준으로 서울에 424개가 있다."]};
+  dong: ["행정동", "Administrative neighborhood; Seoul had 424 in the 2018 boundaries used here.", "행정동. 이 연구에서 사용한 2018년 경계 기준으로 서울에 424개가 있다."]};
 function renderGloss() { $("#gloss").innerHTML = Object.values(GL).map(g => `<dt>${g[0]}</dt><dd>${LANG === "ko" ? g[2] : g[1]}</dd>`).join(""); }
 function initTips() {
   const tip = $("#tip");
@@ -500,7 +502,7 @@ const EQ = [
   vars: {bvf: ["building view factor: share of the sky dome hidden by buildings, 0 to 1", "건물 조망 계수: 하늘 반구 가운데 건물이 가리는 비율(0–1)"],
          sum: ["sum over every pixel p of the upward fisheye image", "하늘을 향한 어안 이미지의 모든 픽셀 p에 대한 합"],
          w: ["pixel weight: how much that patch of sky exchanges heat with the ground", "픽셀 가중치: 해당 하늘 영역이 지면과 복사열을 주고받는 정도"],
-         ind: ["1 if the AI labelled the pixel as building, otherwise 0", "AI가 픽셀을 건물로 분류하면 1, 그렇지 않으면 0"],
+         ind: ["1 if the AI labeled the pixel as building, otherwise 0", "AI가 픽셀을 건물로 분류하면 1, 그렇지 않으면 0"],
          th: ["zenith angle: 0° straight up, 90° at the horizon", "천정각: 천정 방향이 0°, 지평선이 90°"]},
   src: ["Building on Gong et al. (2018), who mapped sky, tree and building view factors of Hong Kong's street canyons from Google Street View with deep learning, and on fisheye methods from Street View panoramas (Li, Ratti &amp; Seiferling, 2018; Middel et al., 2017). The cosine weighting follows the radiative definition of a view factor.", "구글 스트리트뷰와 딥러닝으로 홍콩 가로 협곡의 하늘·수목·건물 조망 계수를 산출한 Gong et al.(2018)과, 스트리트뷰 파노라마로 어안 이미지를 생성하는 방법(Li, Ratti &amp; Seiferling, 2018; Middel et al., 2017)에 기초했다. 코사인 가중은 복사 조망 계수의 정의를 따른다."],
   adapt: ["We label pixels with SegFormer-B4 (Xie et al., 2021), average BVF over all panoramas within 100 m of each sensor, and keep building-blocked sky separate from tree-blocked sky.", "픽셀 분류에는 SegFormer-B4(Xie et al., 2021)를 사용했고, 센서마다 반경 100 m 안의 모든 파노라마에서 구한 BVF를 평균했다. 건물이 가린 하늘과 수목이 가린 하늘은 구분해 산출했다."]},
@@ -510,15 +512,15 @@ const EQ = [
          sh: ["sum over time steps h across the day, July–August sun path in Seoul", "하루 동안의 시간 단계 h에 대한 합(서울의 7–8월 태양 궤적)"],
          ind2: ["1 if the fisheye pixel where the sun sits (azimuth α, elevation ε) is sky", "태양 위치(방위각 α, 고도각 ε)에 해당하는 어안 픽셀이 하늘이면 1"],
          dh: ["length of each time step", "각 시간 단계의 길이"]},
-  src: ["Adapted from Street View sun-path methods for street shade (Li, Ratti &amp; Seiferling, 2018, Boston).", "스트리트뷰로 가로의 그늘을 산출한 태양 궤적 방법(Li, Ratti &amp; Seiferling, 2018, 보스턴)을 응용했다."],
-  adapt: ["We trace Seoul's summer sun path and split the blocked hours into building shade and tree shade. Photos are mostly from spring 2018, so tree shade is under-counted.", "서울의 여름 태양 궤적을 적용하고, 태양이 가려진 시간을 건물 그늘과 수목 그늘로 나누었다. 사진 대부분이 2018년 봄에 촬영되어 수목 그늘은 실제보다 적게 잡힌다."]},
+  src: ["Adapted from Street View sun-path methods for street shade and sunlight (Li, Ratti &amp; Seiferling, 2018, Boston; Gong et al., 2019, Hong Kong).", "스트리트뷰로 가로의 그늘과 일사를 산출한 태양 궤적 방법(Li, Ratti &amp; Seiferling, 2018, 보스턴; Gong et al., 2019, 홍콩)을 응용했다."],
+  adapt: ["We trace Seoul's summer sun path and split the blocked hours into building shade and tree shade. Photos are mostly from spring 2018, so tree shade is undercounted.", "서울의 여름 태양 궤적을 적용하고, 태양이 가려진 시간을 건물 그늘과 수목 그늘로 나누었다. 사진 대부분이 2018년 봄에 촬영되어 수목 그늘은 실제보다 적게 잡힌다."]},
  {t: ["4 · Four types: k-means", "4 · 네 유형: k-means"], at: "#types",
   f: () => `min ${v("C", "C<sub>1..k</sub>")} ${v("sk", "Σ<sub>k</sub>")} ${v("si", "Σ<sub>i ∈ C<sub>k</sub></sub>")} ‖ ${v("z", "z<sub>i</sub>")} − ${v("mu", "μ<sub>k</sub>")} ‖²`,
   vars: {C: ["the groups (types) to find; k = 4 here", "도출할 군집(유형). 여기서는 k = 4"],
          sk: ["sum over the groups", "군집에 대한 합"], si: ["sum over the sensor sites in group k", "군집 k에 속한 센서 지점에 대한 합"],
-         z: ["site i's four measures, each standardised: BVF, greenery within 30 m (NDVI), building height and coverage within 100 m", "지점 i의 표준화된 네 지표: BVF, 반경 30 m 녹지(NDVI), 반경 100 m 건물 높이와 건폐율"],
-         mu: ["the centre of group k (the white circles on the scatter)", "군집 k의 중심 (산점도의 흰 원)"]},
-  src: ["Standard k-means clustering: put each site in the group whose centre is closest.", "표준적인 k-means 군집분석으로, 각 지점을 중심이 가장 가까운 군집에 배정한다."],
+         z: ["site i's four measures, each standardized: BVF, greenery within 30 m (NDVI), building height and coverage within 100 m", "지점 i의 표준화된 네 지표: BVF, 반경 30 m 녹지(NDVI), 반경 100 m 건물 높이와 건물 피복률"],
+         mu: ["the center of group k (the white circles on the scatter)", "군집 k의 중심 (산점도의 흰 원)"]},
+  src: ["Standard k-means clustering: put each site in the group whose center is closest.", "표준적인 k-means 군집분석으로, 각 지점을 중심이 가장 가까운 군집에 배정한다."],
   adapt: ["Before running anything we wrote down the rules a typology had to pass, then tested 60 versions (10 measure sets × 3–8 groups). The separation is weak (silhouette 0.29), so the case for the types rests on stability, prediction and replication.", "분석에 앞서 유형 분류가 충족해야 할 기준을 정해 두고, 60가지 버전(지표 조합 10개 × 군집 수 3–8개)을 시험했다. 군집 간 구분이 약한 편이어서(실루엣 계수 0.29) 유형의 타당성은 안정성, 예측력, 재현성에 근거한다."]},
  {t: ["5 · The main model", "5 · 기본 모형"], at: "#hold",
   f: () => `${v("Di", "Δ̄<sub>i</sub>")} = ${v("a", "α")} + ${v("b", "Σ<sub>k</sub> β<sub>k</sub>")} ${v("type", "𝟙[type<sub>i</sub> = k]")} + ${v("L", "γ′L<sub>i</sub>")} + ${v("B", "δ′B<sub>i</sub>")} + ${v("D", "θ D<sub>i</sub>")} + ${v("e", "ε<sub>i</sub>")}`,
@@ -527,11 +529,11 @@ const EQ = [
          b: ["the type effects, each compared with S1; β for S4 is the headline +0.45 °C at night", "S1 대비 유형별 효과. S4의 β가 야간 +0.45 °C로, 이 연구의 핵심 결과다"],
          type: ["1 if sensor i is on a street of type k (S2, S3 or S4)", "센서 i가 유형 k(S2, S3, S4) 가로에 있으면 1"],
          L: ["location controls: elevation, water and forest nearby, wider greenery, 구", "입지 통제변수: 고도, 인근 수계와 산림, 광역 녹지, 자치구"],
-         B: ["building controls within 500 m: mean height, height variation, coverage, floor area ratio", "반경 500 m 건물 통제변수: 평균 높이, 높이 편차, 건폐율, 용적률"],
-         D: ["sensor device family (V02 or OC3), which read about 0.5 °C apart", "센서 기종(V02 또는 OC3). 두 기종의 측정값은 약 0.5 °C 차이 난다"],
+         B: ["building controls within 500 m: mean height, height variation, coverage, floor area ratio", "반경 500 m 건물 통제변수: 평균 높이, 높이 편차, 건물 피복률, 연면적 비율(원 면적 기준)"],
+         D: ["sensor device family (V02 or OC3), which read 0.3 to 0.5 °C apart", "센서 기종(V02 또는 OC3). 두 기종의 측정값은 0.3–0.5 °C 차이 난다"],
          e: ["everything else; standard errors are robust to unequal spread (HC1)", "오차항. 표준오차는 이분산에 강건한 HC1을 사용"]},
   src: ["Ordinary least squares with heteroskedasticity-robust standard errors, a standard regression set-up.", "이분산에 강건한 표준오차를 적용한 최소제곱(OLS) 회귀로, 표준적인 회귀 설계다."],
-  adapt: ["The device term was added after our audit found the two sensor families read differently and were unevenly spread over the types. It shrank the night gap from +0.50 to +0.45 °C.", "자체 점검에서 두 센서 기종의 측정값이 서로 다르고 유형별 분포도 고르지 않다는 점을 확인해 기종 항을 추가했다. 그 결과 야간 기온 차는 +0.50 °C에서 +0.45 °C로 줄었다."]},
+  adapt: ["The device term was added after our audit found the two sensor families read differently and were unevenly spread over the types. It shrank the night gap from +0.49 to +0.45 °C.", "자체 점검에서 두 센서 기종의 측정값이 서로 다르고 유형별 분포도 고르지 않다는 점을 확인해 기종 항을 추가했다. 그 결과 야간 기온 차는 +0.49 °C에서 +0.45 °C로 줄었다."]},
  {t: ["6 · Tropical nights", "6 · 열대야"], at: "#tropical",
   f: () => `${v("TN", "TN<sub>i</sub>")} = ${v("sn", "Σ<sub>n</sub>")} ${v("ind3", "𝟙[ min<sub>t ∈ 18–08 h</sub> T<sub>i,t</sub> ≥ c ]")} ,&nbsp; ${v("c", "c = 25 °C")}`,
   vars: {TN: ["number of tropical nights at sensor i over the 61 nights of July–August", "7–8월 61일 밤 가운데 센서 i의 열대야 일수"],
@@ -539,7 +541,7 @@ const EQ = [
          ind3: ["1 if the night's lowest hourly temperature stayed at or above c", "그날 밤의 최저 시간별 기온이 c 이상이면 1"],
          c: ["the threshold: KMA's 25 °C, used as it is", "기준 온도: 기상청 기준 25 °C를 그대로 적용"]},
   src: ["The Korea Meteorological Administration's definition: night minimum (18:01–09:00) of 25 °C or more.", "기상청 정의: 18:01부터 다음 날 09:00까지의 최저기온이 25 °C 이상인 밤."],
-  adapt: ["These are S-DoT estimates with the official threshold, not official station counts. A night counts if at least 12 of its 15 hourly minima are present; sensors need at least 40 such nights, and counts are scaled to 61 nights. Because a missing hour may hold the coolest reading, we also counted complete nights only, shifted the window an hour each way (the files do not say whether a time stamp marks the start or end of its hour) and bounded the count. 2026 records were nearly complete and every rule gave 2.9 to 4.0 extra nights on S4 streets; in 2025 most nights had gaps and the size of the difference is not settled. A network-tuned threshold is kept only as a secondary check.", "공식 관측소 집계가 아니라 공식 기준을 S-DoT 자료에 적용한 추정치다. 15개 시간별 최저기온 가운데 12개 이상이 있는 밤을 유효한 밤으로 보고, 유효한 밤이 40일 이상인 센서를 분석했으며 일수는 61일 기준으로 환산했다. 빠진 시간에 가장 낮은 기온이 있었을 수 있으므로 자료가 온전한 밤만 세기, 시간대를 앞뒤로 한 시간씩 옮기기(시각 표기가 그 시간의 시작인지 끝인지 자료에 명시되어 있지 않다), 상한·하한 구하기를 함께 수행했다. 자료가 거의 온전한 2026년에는 모든 방식에서 S4 가로의 열대야가 2.9–4.0일 많았지만, 결측이 많은 2025년에는 차이의 크기가 확정되지 않았다. 센서망에 맞춰 보정한 기준은 보조 지표로만 남겼다."]},
+  adapt: ["These are S-DoT estimates with the official threshold, not official station counts. A night counts if at least 12 of its 15 hourly minima are present; sensors need at least 40 such nights, and counts are scaled to 61 nights. Because a missing hour may hold the coolest reading, we also counted complete nights only, shifted the window an hour each way (the files do not say whether a time stamp marks the start or end of its hour) and bounded the count. 2026 records were nearly complete and every rule gave 2.8 to 4.7 extra nights on S4 streets; in 2025 most nights had gaps and the size of the difference is not settled. A network-tuned threshold is kept only as a secondary check.", "공식 관측소 집계가 아니라 공식 기준을 S-DoT 자료에 적용한 추정치다. 15개 시간별 최저기온 가운데 12개 이상이 있는 밤을 유효한 밤으로 보고, 유효한 밤이 40일 이상인 센서를 분석했으며 일수는 61일 기준으로 환산했다. 빠진 시간에 가장 낮은 기온이 있었을 수 있으므로 자료가 온전한 밤만 세기, 시간대를 앞뒤로 한 시간씩 옮기기(시각 표기가 그 시간의 시작인지 끝인지 자료에 명시되어 있지 않다), 상한·하한 구하기를 함께 수행했다. 자료가 거의 온전한 2026년에는 모든 방식에서 S4 가로의 열대야가 2.8–4.7일 많았지만, 결측이 많은 2025년에는 차이의 크기가 확정되지 않았다. 센서망에 맞춰 보정한 기준은 보조 지표로만 남겼다."]},
  {t: ["7 · Who lives along S4 streets", "7 · S4 가로 주변에 사는 사람들"], at: "#who",
   f: () => `${v("Sg", "S4<sub>g</sub>")} = ${v("sd", "Σ<sub>d</sub>")} ${v("sdd", "s<sub>d</sub>")} ${v("wg", "w<sub>g,d</sub>")} / ${v("sd", "Σ<sub>d</sub>")} ${v("wg", "w<sub>g,d</sub>")} ,&nbsp; ${v("gap", "gap = S4<sub>rec</sub> − S4<sub>all</sub>")}`,
   vars: {Sg: ["the S4 share of street length in the 동 where group g lives, on average", "집단 g가 거주하는 동의 평균 S4 가로 비율"],
@@ -548,15 +550,15 @@ const EQ = [
          wg: ["how many people of group g live in 동 d (welfare recipients, people aged 65+, or everyone at night)", "동 d에 거주하는 집단 g의 인원 (수급자, 65세 이상, 또는 야간 생활인구 전체)"],
          gap: ["the difference in percentage points; its 95% interval comes from resampling whole 구 2,000 times", "%p 차이. 95% 신뢰구간은 자치구 단위로 2,000번 재표본추출해 구함"]},
   src: ["A population-weighted exposure share, with a cluster bootstrap for the interval (resampling whole clusters; see Cameron, Gelbach &amp; Miller, 2008).", "인구 가중 노출 비율을 구하고, 신뢰구간은 군집 단위 부트스트랩으로 추정했다(Cameron, Gelbach &amp; Miller, 2008)."],
-  adapt: ["Neighbouring 동 are alike, so resampling whole 구 gives a wider interval than resampling single 동. We report the wider one.", "인접한 동끼리는 특성이 비슷하므로, 동 단위보다 자치구 단위로 재표본추출할 때 신뢰구간이 넓어진다. 이 연구는 더 보수적인 자치구 단위 구간을 보고했다."]},
+  adapt: ["Neighboring 동 are alike, so resampling whole 구 gives a wider interval than resampling single 동. We report the wider one.", "인접한 동끼리는 특성이 비슷하므로, 동 단위보다 자치구 단위로 재표본추출할 때 신뢰구간이 넓어진다. 이 연구는 더 보수적인 자치구 단위 구간을 보고했다."]},
  {t: ["8 · How strong would a hidden cause have to be?", "8 · 누락된 요인은 얼마나 강해야 결과를 뒤집는가?"], at: "#hold",
   f: () => `${v("RV", "RV")} = ½ ( √( ${v("f", "f")}⁴ + 4${v("f", "f")}² ) − ${v("f", "f")}² ) ,&nbsp; ${v("f", "f")} = ${v("tt", "|t|")} / √${v("df", "df")}`,
-  vars: {RV: ["robustness value: the share of leftover variation, in both street type and temperature, a hidden cause would need to explain to erase the gap. Ours: about 30%", "강건성 값(robustness value): 누락된 요인이 차이를 없애려면 가로 유형과 기온 양쪽에서 설명해야 하는 잔여 변동의 비율. 이 연구에서는 약 30%"],
+  vars: {RV: ["robustness value: the share of leftover variation, in both street type and temperature, a hidden cause would need to explain to erase the gap. Ours: about a quarter (0.26 at night, 0.25 in the afternoon)", "강건성 값(robustness value): 누락된 요인이 차이를 없애려면 가로 유형과 기온 양쪽에서 설명해야 하는 잔여 변동의 비율. 이 연구에서는 약 4분의 1(야간 0.26, 오후 0.25)"],
          f: ["partial Cohen's f of the S4 coefficient", "S4 계수의 부분 Cohen's f"],
          tt: ["the t-statistic of the S4 coefficient", "S4 계수의 t 통계량"],
          df: ["residual degrees of freedom", "잔차 자유도"]},
   src: ["Cinelli &amp; Hazlett (2020), Making sense of sensitivity.", "Cinelli &amp; Hazlett (2020), Making sense of sensitivity."],
-  adapt: ["For scale: the measured control most tied to S4 membership, mean building height within 500 m, explains only about 6–7% of the leftover variation in type.", "비교하자면, 측정한 통제변수 가운데 S4 여부와 가장 밀접한 반경 500 m 평균 건물 높이도 유형의 잔여 변동을 약 6–7%만 설명한다."]},
+  adapt: ["For scale: the measured control most tied to S4 membership, mean building height within 500 m, explains only 6.8% of the leftover variation in type and 1.2% of that in night temperature (S1 and S4 sensors).", "비교하자면, 측정한 통제변수 가운데 S4 여부와 가장 밀접한 반경 500 m 평균 건물 높이도 S1·S4 센서에서 유형의 잔여 변동은 6.8%, 야간 기온의 잔여 변동은 1.2%만 설명한다."]},
  {t: ["9 · Many tests at once: Holm's correction", "9 · 다중 검정: Holm 보정"], at: "#hold",
   f: () => `${v("pk", "p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub>")} ;&nbsp; reject ${v("Hk", "H<sub>(k)</sub>")} while ${v("pk", "p<sub>(k)</sub>")} ≤ ${v("al", "α")} / (${v("m", "m")} − k + 1)`,
   vars: {pk: ["the p-values of all tests, sorted from smallest to largest", "모든 검정의 p값을 오름차순으로 정렬"],
@@ -567,7 +569,7 @@ const EQ = [
   adapt: ["Applied within two families: the main model and its eight checks (18 tests, largest adjusted p 0.022) and the 62 nights (largest 0.046 with HC1 errors, 0.043 with Conley errors at 2 km). Control holds within each family, not across every claim on this site.", "두 검정군 안에서 각각 적용했다. 기본 모형과 여덟 가지 점검(18개, 보정 후 가장 큰 p값 0.022), 62일 밤별 추정(HC1 기준 0.046, 2 km Conley 표준오차 기준 0.043)이다. 오류율 통제는 각 검정군 안에서만 성립하며, 이 사이트의 모든 주장에 일괄 적용되는 것은 아니다."]},
  {t: ["10 · Sky in an ideal street (teaching model)", "10 · 이상화된 가로 협곡의 천공률 (설명용 모형)"], at: "#two",
   f: () => `${v("svf", "SVF")} = cos ( arctan ( 2 ${v("H", "H")} / ${v("W", "W")} ) )`,
-  vars: {svf: ["sky view factor at the centre of the street floor", "가로 바닥 중앙의 천공률(SVF)"], H: ["wall height (m)", "벽 높이 (m)"], W: ["street width (m)", "가로 폭 (m)"]},
+  vars: {svf: ["sky view factor at the center of the street floor", "가로 바닥 중앙의 천공률(SVF)"], H: ["wall height (m)", "벽 높이 (m)"], W: ["street width (m)", "가로 폭 (m)"]},
   src: ["Oke (1981): the textbook result for a long, symmetric street canyon.", "Oke(1981): 길고 대칭인 가로 협곡에 대한 교과서적 관계식."],
   adapt: ["Used only in the 'try it yourself' model. Real streets have gaps, trees and slopes, which is why we measured BVF from photos.", "'직접 해 보기' 모형에만 사용했다. 실제 가로에는 건물 사이의 틈, 수목, 경사가 있으므로 BVF는 사진으로 측정했다."]}];
 function renderEq() {
@@ -590,7 +592,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && document.ac
 /* ---------- Beyond Seoul ---------- */
 const CITIES = [
  {id: "seoul", n: ["Seoul", "서울"], lat: 37.57, lon: 126.98, me: true,
-  like: ["This study.", "이 연구."], did: ["723 street sensors, Street View BVF and satellite greenery over two summers.", "두 여름에 걸쳐 거리 센서 723개, 스트리트뷰 기반 BVF, 위성 녹지 자료를 분석했다."], found: ["S4 streets were 0.45 °C warmer at night, all else equal.", "다른 조건을 통제했을 때 S4 가로의 야간 기온이 0.45 °C 높았다."], tr: ["", ""]},
+  like: ["This study.", "이 연구."], did: ["723 street sensors, Street View BVF and satellite greenery over two summers.", "두 여름에 걸쳐 거리 센서 723개, 스트리트뷰 기반 BVF, 위성 녹지 자료를 분석했다."], found: ["S4 streets were 0.45 °C warmer at night after adjustment.", "보정 후 S4 가로의 야간 기온이 0.45 °C 높았다."], tr: ["", ""]},
  {id: "hk", n: ["Hong Kong", "홍콩"], lat: 22.32, lon: 114.17, ref: "Gong et al., 2018",
   like: ["Very dense, high-rise, steep hills: Seoul's closest match in form.", "고밀·고층 시가지와 가파른 산지를 갖춘, 형태상 서울과 가장 가까운 도시다."],
   did: ["Mapped sky, tree and building view factors of street canyons from Google Street View with deep learning.", "구글 스트리트뷰와 딥러닝으로 가로 협곡의 하늘·수목·건물 조망 계수를 산출했다."],
@@ -614,12 +616,12 @@ const CITIES = [
  {id: "phx", n: ["Phoenix", "피닉스"], lat: 33.45, lon: -112.07, ref: "Middel et al., 2017",
   like: ["A hot desert city that uses the same fisheye method.", "고온 건조한 사막 도시로, 같은 어안 이미지 방법을 사용했다."],
   did: ["Generated fisheye views to map sky view factor at 5 m resolution for thermal-comfort routing.", "합성 어안 이미지로 5 m 해상도의 천공률 지도를 만들어 열쾌적 보행 경로 안내에 활용했다."],
-  found: ["Sky openness varied a lot within a single neighbourhood, and both buildings and trees mattered.", "같은 동네 안에서도 천공률의 편차가 컸고, 건물과 수목이 모두 영향을 미쳤다."],
+  found: ["Sky openness varied a lot within a single neighborhood, and both buildings and trees mattered.", "같은 동네 안에서도 천공률의 편차가 컸고, 건물과 수목이 모두 영향을 미쳤다."],
   tr: ["The same idea as our 'Find your 동' map at a finer scale: showing people where the shade and open sky are.", "'우리 동네 찾기'와 같은 발상을 더 세밀한 공간 단위로 구현해, 그늘과 열린 하늘의 위치를 보여 준다."]},
  {id: "us", n: ["108 US cities", "미국 108개 도시"], lat: 39.5, lon: -96, ref: "Hoffman, Shandas & Pendleton, 2020",
   like: ["Many cities at once, and the equity question.", "여러 도시를 함께 분석했고, 형평성 문제를 다룬다."],
-  did: ["Compared satellite land surface temperature in neighbourhoods 'redlined' in the 1930s with their neighbours.", "1930년대 레드라이닝(redlining) 대상이었던 동네의 위성 지표면 온도를 인접 동네와 비교했다."],
-  found: ["In 94% of the areas studied, formerly redlined neighbourhoods were hotter, by as much as 7 °C at the surface.", "분석 지역의 94%에서 과거 레드라이닝 대상 동네가 더 뜨거웠으며, 지표면 온도 차이는 최대 7 °C에 달했다."],
+  did: ["Compared satellite land surface temperature in neighborhoods 'redlined' in the 1930s with their neighbors.", "1930년대 레드라이닝(redlining) 대상이었던 동네의 위성 지표면 온도를 인접 동네와 비교했다."],
+  found: ["In 94% of the areas studied, formerly redlined neighborhoods were hotter, by as much as 7 °C at the surface.", "분석 지역의 94%에서 과거 레드라이닝 대상 동네가 더 뜨거웠으며, 지표면 온도 차이는 최대 7 °C에 달했다."],
   tr: ["They measured surface temperature, and Seoul has no such history. The question is the same, though: who lives where it is hottest?", "기온이 아닌 지표면 온도를 측정했고, 서울에는 이런 역사가 없다. 그러나 가장 더운 곳에 누가 사는가라는 질문은 같다."]}];
 let citySel = "hk";
 function renderWorld() {
@@ -649,40 +651,33 @@ const POS = [
  {k: "B", t: ["Most vulnerable people first", "가장 취약한 사람부터"],
   why: ["Heat does not harm people equally. Age, illness, poor housing and low income decide who gets sick. Public money should go first to those with the least means to protect themselves.", "더위의 피해는 모두에게 같지 않다. 나이, 질병, 열악한 주거, 낮은 소득이 누가 건강을 잃을지를 좌우한다. 공공 예산은 스스로를 보호할 수단이 가장 부족한 사람에게 먼저 쓰여야 한다."],
   data: ["Seoul's night-heat mortality risk rises from a 22 °C night minimum (Oh et al., 2022).", "서울에서는 야간 최저기온 22 °C부터 더위로 인한 사망 위험이 높아진다(Oh et al., 2022)."],
-  weak: ["Street fixes may not reach people whose problem is the room they sleep in. Help aimed at people, such as cooling centres and help with bills, may do more.", "잠자는 방 자체가 문제인 사람에게는 가로 개선의 효과가 닿지 않을 수 있다. 무더위 쉼터나 냉방비 지원처럼 개인을 대상으로 한 지원이 더 효과적일 수 있다."]},
+  weak: ["Street fixes may not reach people whose problem is the room they sleep in. Help aimed at people, such as cooling centers and help with bills, may do more.", "잠자는 방 자체가 문제인 사람에게는 가로 개선의 효과가 닿지 않을 수 있다. 무더위 쉼터나 냉방비 지원처럼 개인을 대상으로 한 지원이 더 효과적일 수 있다."]},
  {k: "C", t: ["Where both meet", "두 조건이 겹치는 곳부터"],
   why: ["Where hot streets and need overlap, one project serves both aims. It is easy to explain and to map.", "더운 가로와 지원 필요가 겹치는 곳에서는 사업 하나로 두 목표를 동시에 달성할 수 있다. 정책 취지를 설명하기 쉽고 지도로 나타내기도 쉽다."],
   data: ["42 priority 동: top quarter for both S4 street share and welfare-recipient rate.", "우선 검토 동 42곳은 S4 가로 비율과 수급자 비율이 모두 상위 25%다."],
   weak: ["The list depends on the cut-off (a top third or top fifth gives a different list), and 동 averages hide individuals.", "대상 목록은 기준에 따라 달라지며(상위 3분의 1이나 5분의 1을 기준으로 하면 목록이 바뀐다), 동 평균은 개인 간 차이를 드러내지 못한다."]},
  {k: "D", t: ["Citywide rules before projects", "개별 사업보다 도시 전체의 규정"],
-  why: ["Every rebuilt street is a chance. Rules on setbacks, street-wall height and planting shape all of them at little public cost, and treat every neighbourhood the same.", "재건축되는 모든 가로가 기회다. 건축선 후퇴, 가로벽 높이, 식재에 관한 규정은 공공 비용을 거의 들이지 않고 모든 가로에 적용되며, 모든 동네를 동등하게 다룬다."],
-  data: ["Night warmth follows enclosure (BVF); enclosure is set when blocks are built.", "야간 기온은 가로의 위요도(BVF)를 따르고, 위요도는 블록이 지어질 때 결정된다."],
+  why: ["Every rebuilt street is a chance. Rules on setbacks, street-wall height and planting shape all of them at little public cost, and treat every neighborhood the same.", "재건축되는 모든 가로가 기회다. 건축선 후퇴, 가로벽 높이, 식재에 관한 규정은 공공 비용을 거의 들이지 않고 모든 가로에 적용되며, 모든 동네를 동등하게 다룬다."],
+  data: ["Warmer nights went with more enclosure (BVF) and higher building coverage, and both are set when blocks are built.", "위요도(BVF)와 건물 피복률이 높을수록 야간 기온이 높았고, 둘 다 블록이 지어질 때 결정된다."],
   weak: ["Slow: rules change streets over decades, while heatwaves come every summer.", "효과가 느리다. 규정은 수십 년에 걸쳐 가로를 바꾸지만 폭염은 해마다 찾아온다."]}];
 function renderPositions() {
   const k = LANG === "ko" ? 1 : 0;
   $("#positions").innerHTML = `<div class="posgrid">` + POS.map(p => `<div class="pos"><div class="pk">${p.k}</div><h4>${p.t[k]}</h4>
     <p>${p.why[k]}</p><p class="small"><b>${L("From the data", "자료상 근거")}:</b> ${p.data[k]}</p><p class="small"><b>${L("Weak point", "약점")}:</b> ${p.weak[k]}</p></div>`).join("") + `</div>`;
 }
-function initComments() {
-  const box = $("#cusdis_thread"), note = $("#cnote");
-  if (box.dataset.appId === "CUSDIS_APP_ID") { note.innerHTML = L("The comment box opens when the site goes live.", "댓글 창은 사이트가 공개되면 열린다."); return; }
-  const s = document.createElement("script"); s.src = "https://cusdis.com/js/cusdis.es.js"; s.async = true; s.defer = true;
-  s.onerror = () => { note.textContent = L("Comments could not load here.", "이곳에서는 댓글을 불러올 수 없다."); };
-  document.body.appendChild(s);
-}
 
 /* ---------- tap-to-translate terms ---------- */
 // In the English page, Korean terms get an English gloss; in the Korean page, English terms get a Korean gloss.
 const GK = { // Korean term -> English gloss
-  "행정동": "administrative neighbourhood (dong); Seoul had 424 in the 2018 boundaries used here",
-  "동": "neighbourhood (dong), the smallest administrative unit; Seoul had 424",
+  "행정동": "administrative neighborhood (dong); Seoul had 424 in the 2018 boundaries used here",
+  "동": "neighborhood (dong), the smallest administrative unit; Seoul had 424",
   "구": "district (gu); Seoul has 25",
-  "국민기초생활보장": "National Basic Livelihood Security, Korea's main public assistance programme",
+  "국민기초생활보장": "National Basic Livelihood Security, Korea's main public assistance program",
   "수급자": "recipient of basic livelihood support (Korea's main public assistance)",
   "생활인구": "people present in an area at a given hour, estimated by Seoul from mobile-network and public data",
   "등록인구": "registered population", "주민등록인구": "registered resident population",
-  "쪽방": "very small single-room rentals, often a few square metres, home to some of Seoul's poorest residents",
-  "반지하": "semi-basement flat", "고시원": "very small rented rooms, originally for exam students, now low-cost housing",
+  "쪽방": "very small single-room rentals, often a few square meters, home to some of Seoul's poorest residents",
+  "반지하": "semi-basement apartment", "고시원": "very small rented rooms, originally for exam students, now low-cost housing",
   "열대야": "tropical night", "서울 열린데이터광장": "Seoul Open Data Plaza, the city's open-data portal",
   "국토교통부": "Ministry of Land, Infrastructure and Transport", "통계청": "Statistics Korea", "기상청": "Korea Meteorological Administration",
   "공공누리": "Korea Open Government License", "GIS건물통합정보": "the national integrated GIS building dataset",
@@ -712,7 +707,7 @@ function glossKo(t) {
   if (hits.length) {
     const f = hits[0], name = f.en ? f.en.replace(/\(.*?\)/g, "") : null;
     const where = hits.map(h => GU[h.gu] || h.gu).join(" / ");
-    return `${name ? name + ", a" : "A"} neighbourhood (dong) in ${where}` + (hits.length === 1 ? `. S4 streets: ${Math.round(100 * f.sh[3])}% of street length; welfare recipients: ${(100 * f.rate).toFixed(1)}% of residents.` : ".");
+    return `${name ? name + ", a" : "A"} neighborhood (dong) in ${where}` + (hits.length === 1 ? `. S4 streets: ${Math.round(100 * f.sh[3])}% of street length; welfare recipients: ${(100 * f.rate).toFixed(1)}% of residents.` : ".");
   }
   return null;
 }
@@ -767,7 +762,7 @@ function drawPoll() {
 function renderPoll() { drawPoll(); if (!pollCounts && !pollErr) loadResults(); }
 /* ---------- boot ---------- */
 const files = ["values", "nights", "profile", "two", "sensors", "versions", "trop", "dong", "base", "inset"];
-Promise.all(files.map(f => fetch(`data/${f}.json`).then(r => r.json()))).then(arr => {
+Promise.all(files.map(f => fetch(`data/${f}.json?v=1.7`).then(r => r.json()))).then(arr => {
   files.forEach((f, i) => D[f] = arr[i]);
   fillNumbers();
   addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { renderStripe(); renderTwo(); }, 200); });

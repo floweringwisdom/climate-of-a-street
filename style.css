@@ -151,3 +151,7 @@ footer{background:var(--tint);padding:40px 0 60px;border-top:1px solid var(--rul
 .faq .a p{margin:0 0 10px}
 .faq summary:focus-visible{outline:2px solid var(--navy)}
 @media (min-width:760px){.keys{grid-template-columns:repeat(3,1fr)}}
+/* research questions (v1.7) */
+.rq{list-style:none;padding:0;margin:.3em 0 0}
+.rq li{margin:.5em 0}
+.rq a{white-space:nowrap}
